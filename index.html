@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CricketHub - Ground Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0f766e;
+            --primary-light: #14b8a6;
+            --primary-dark: #0d6b63;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f0fdf4;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 10px 30px rgba(15, 118, 110, 0.08);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, #f3fdf7 100%);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.15);
+        }
+
+        .navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-actions {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 13px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+        }
+
+        .ground-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .ground-location {
+            font-size: 16px;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary-light);
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .earnings-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            grid-column: 1 / -1;
+            text-align: center;
+        }
+
+        .earnings-label {
+            font-size: 13px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .earnings-amount {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 24px;
+        }
+
+        .earnings-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .earnings-item {
+            text-align: center;
+        }
+
+        .earnings-item-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .earnings-item-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #d97706;
+            box-shadow: 0 8px 16px rgba(245, 158, 11, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .slots-container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .slot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .slot {
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .slot-available {
+            background: #e0fdf4;
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .slot-available:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .slot-booked {
+            background: #fecaca;
+            color: var(--danger);
+            border-color: var(--danger);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .slot-time {
+            font-size: 11px;
+            margin-top: 6px;
+            opacity: 0.8;
+        }
+
+        .bookings-list {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .booking-item {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .booking-item:last-child {
+            border-bottom: none;
+        }
+
+        .booking-item:hover {
+            background: var(--bg);
+        }
+
+        .booking-header {
+            flex: 1;
+        }
+
+        .booking-team {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .booking-info {
+            display: flex;
+            gap: 20px;
+            color: var(--text-light);
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+
+        .booking-info-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .booking-amount {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary);
+            min-width: 120px;
+            text-align: right;
+        }
+
+        .info-grid {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .info-value {
+            color: var(--text-light);
+            font-size: 15px;
+        }
+
+        .info-value-primary {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 12px 20px;
+            background: var(--border);
+            color: var(--text);
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #d1d5db;
+        }
+
+        .btn-submit {
+            flex: 1;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(15, 118, 110, 0.3);
+        }
+
+        .success-message {
+            display: none;
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--success);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 10px;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
+            z-index: 2000;
+            animation: slideInRight 0.3s ease;
+        }
+
+        .success-message.show {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .rating-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar-container {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .earnings-breakdown {
+                grid-template-columns: 1fr;
+            }
+
+            .slot-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .booking-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .booking-amount {
+                text-align: left;
+            }
+
+            .info-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .ground-title {
+                font-size: 24px;
+            }
+
+            .container {
+                padding: 24px 16px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-container">
+            <div class="logo">🏏 CricketHub</div>
+            <button class="logout-btn">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <h1 class="ground-title">Cricket Zone Islamabad</h1>
+            <div class="ground-location">📍 Sector F-6, Islamabad</div>
+        </div>
+
+        <!-- EARNINGS CARD -->
+        <div class="stats-grid">
+            <div class="earning-card earnings-card">
+                <div class="earnings-label">💰 Monthly Earnings</div>
+                <div class="earnings-amount">Rs. 28,500</div>
+                <div class="earnings-breakdown">
+                    <div class="earnings-item">
+                        <div class="earnings-item-value">12</div>
+                        <div class="earnings-item-label">Slots Booked</div>
+                    </div>
+                    <div class="earnings-item">
+                        <div class="earnings-item-value">Rs. 2,375</div>
+                        <div class="earnings-item-label">Average Per Slot</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATS -->
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-value">12</div>
+                <div class="stat-label">Bookings This Month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value">156</div>
+                <div class="stat-label">Total Players Served</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-value">4.8</div>
+                <div class="stat-label">Average Rating</div>
+            </div>
+        </div>
+
+        <!-- AVAILABLE SLOTS SECTION -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">📅 Today's Slots</div>
+                <button class="btn btn-secondary" onclick="openEditSlots()">Edit Slots</button>
+            </div>
+
+            <div class="slots-container">
+                <div class="slot-grid">
+                    <div class="slot slot-booked">
+                        <div>6:00 PM</div>
+                        <div class="slot-time">BOOKED</div>
+                    </div>
+                    <div class="slot slot-available">
+                        <div>7:00 PM</div>
+                        <div class="slot-time">AVAILABLE</div>
+                    </div>
+                    <div class="slot slot-available">
+                        <div>8:00 PM</div>
+                        <div class="slot-time">AVAILABLE</div>
+                    </div>
+                    <div class="slot slot-booked">
+                        <div>9:00 PM</div>
+                        <div class="slot-time">BOOKED</div>
+                    </div>
+                    <div class="slot slot-available">
+                        <div>10:00 PM</div>
+                        <div class="slot-time">AVAILABLE</div>
+                    </div>
+                    <div class="slot slot-available">
+                        <div>11:00 PM</div>
+                        <div class="slot-time">AVAILABLE</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOOKED SLOTS SECTION -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">📋 Booked Slots This Week</div>
+            </div>
+
+            <div class="bookings-list">
+                <div class="booking-item">
+                    <div class="booking-header">
+                        <div class="booking-team">Team Thunder vs Mixed Warriors</div>
+                        <div class="booking-info">
+                            <div class="booking-info-item">📅 Today at 6:00 PM</div>
+                            <div class="booking-info-item">👥 11 Players</div>
+                            <div class="booking-info-item" style="color: var(--success); font-weight: 700;">✅ Confirmed</div>
+                        </div>
+                    </div>
+                    <div class="booking-amount">Rs. 2,000</div>
+                </div>
+
+                <div class="booking-item">
+                    <div class="booking-header">
+                        <div class="booking-team">Elite Cricket Club Training</div>
+                        <div class="booking-info">
+                            <div class="booking-info-item">📅 Tomorrow at 5:00 PM</div>
+                            <div class="booking-info-item">👥 15 Players</div>
+                            <div class="booking-info-item" style="color: var(--success); font-weight: 700;">✅ Confirmed</div>
+                        </div>
+                    </div>
+                    <div class="booking-amount">Rs. 2,000</div>
+                </div>
+
+                <div class="booking-item">
+                    <div class="booking-header">
+                        <div class="booking-team">Corporate Team Friendly Match</div>
+                        <div class="booking-info">
+                            <div class="booking-info-item">📅 Wednesday at 7:00 PM</div>
+                            <div class="booking-info-item">👥 13 Players</div>
+                            <div class="booking-info-item" style="color: var(--success); font-weight: 700;">✅ Confirmed</div>
+                        </div>
+                    </div>
+                    <div class="booking-amount">Rs. 2,000</div>
+                </div>
+
+                <div class="booking-item">
+                    <div class="booking-header">
+                        <div class="booking-team">Friday Night League Match</div>
+                        <div class="booking-info">
+                            <div class="booking-info-item">📅 Friday at 8:00 PM</div>
+                            <div class="booking-info-item">👥 12 Players</div>
+                            <div class="booking-info-item" style="color: var(--accent); font-weight: 700;">⏳ Pending</div>
+                        </div>
+                    </div>
+                    <div class="booking-amount">Rs. 2,000</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GROUND INFORMATION SECTION -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">ℹ️ Ground Information</div>
+                <button class="btn btn-secondary" onclick="openEditInfo()">Edit Info</button>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-row">
+                    <div class="info-label">📍 Location</div>
+                    <div class="info-value">Sector F-6, Islamabad, 44000</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">💰 Price Per Slot</div>
+                    <div class="info-value-primary">Rs. 2,000</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">📞 Contact Number</div>
+                    <div class="info-value">+92-300-1234567</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">⭐ Ground Rating</div>
+                    <div>
+                        <div class="rating-badge">4.8 ⭐ (127 reviews)</div>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">📋 Ground Capacity</div>
+                    <div class="info-value">150 players (6 simultaneous matches)</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">🎯 Available Slots</div>
+                    <div class="info-value">6 AM - 11 PM (60 min each)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT SLOTS MODAL -->
+    <div id="editSlotsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Edit Slot Settings</div>
+            <form onsubmit="saveSlots(event)">
+                <div class="form-group">
+                    <label class="form-label">Opening Time</label>
+                    <input type="time" class="form-input" value="06:00" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Closing Time</label>
+                    <input type="time" class="form-input" value="23:00" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Slot Duration</label>
+                    <select class="form-input">
+                        <option>30 minutes</option>
+                        <option selected>60 minutes</option>
+                        <option>90 minutes</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Price Per Slot (Rs.)</label>
+                    <input type="number" class="form-input" value="2000" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeEditSlots()">Cancel</button>
+                    <button type="submit" class="btn-submit">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- EDIT INFO MODAL -->
+    <div id="editInfoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Edit Ground Information</div>
+            <form onsubmit="saveInfo(event)">
+                <div class="form-group">
+                    <label class="form-label">Ground Name</label>
+                    <input type="text" class="form-input" value="Cricket Zone Islamabad" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-input" value="Sector F-6, Islamabad" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Contact Number</label>
+                    <input type="tel" class="form-input" value="+92-300-1234567" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Ground Capacity</label>
+                    <input type="text" class="form-input" value="150 players" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeEditInfo()">Cancel</button>
+                    <button type="submit" class="btn-submit">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="success-message" id="successMsg">✅ Changes saved successfully!</div>
+
+    <script>
+        function openEditSlots() {
+            document.getElementById('editSlotsModal').classList.add('active');
+        }
+
+        function closeEditSlots() {
+            document.getElementById('editSlotsModal').classList.remove('active');
+        }
+
+        function openEditInfo() {
+            document.getElementById('editInfoModal').classList.add('active');
+        }
+
+        function closeEditInfo() {
+            document.getElementById('editInfoModal').classList.remove('active');
+        }
+
+        function saveSlots(event) {
+            event.preventDefault();
+            closeEditSlots();
+            showSuccess();
+        }
+
+        function saveInfo(event) {
+            event.preventDefault();
+            closeEditInfo();
+            showSuccess();
+        }
+
+        function showSuccess() {
+            const successMsg = document.getElementById('successMsg');
+            successMsg.classList.add('show');
+            
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        document.getElementById('editSlotsModal').addEventListener('click', (e) => {
+            if (e.target.id === 'editSlotsModal') {
+                closeEditSlots();
+            }
+        });
+
+        document.getElementById('editInfoModal').addEventListener('click', (e) => {
+            if (e.target.id === 'editInfoModal') {
+                closeEditInfo();
+            }
+        });
+    </script>
+</body>
+</html>
